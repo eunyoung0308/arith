@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>사칙연산 연습</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #eef5db;
+            --container-bg: #ffffff;
+            --primary-color: #4f6367;
+            --secondary-color: #fef5b5;
+            --accent-color: #fe5f55;
+            --correct-color: #5cb85c;
+            --incorrect-color: #d9534f;
+            --level-btn-bg: #4f6367;
+            --level-btn-hover-bg: #6a8a8e;
+        }
+
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: var(--container-bg);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 480px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-weight: 800;
+            font-size: 36px;
+            margin-top: 24px;
+            margin-bottom: 8px;
+        }
+        
+        /* 캐릭터 */
+        .character-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            height: 80px;
+        }
+        .character {
+            position: relative;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        .character .pencil-body {
+            width: 50px;
+            height: 100px;
+            background-color: #f1c40f;
+            border: 4px solid #2c3e50;
+            border-bottom: none;
+            border-radius: 10px 10px 0 0;
+        }
+        .character .pencil-tip {
+            width: 0;
+            height: 0;
+            border-left: 29px solid transparent;
+            border-right: 29px solid transparent;
+            border-top: 30px solid #2c3e50;
+            position: relative;
+            top: -4px;
+        }
+        .character .eye {
+            width: 10px;
+            height: 10px;
+            background-color: #2c3e50;
+            border-radius: 50%;
+            position: absolute;
+            top: 40px;
+        }
+        .character .eye.left { left: 10px; }
+        .character .eye.right { right: 10px; }
+
+        /* 문제 표시 영역 */
+        .quiz-container {
+            background-color: var(--secondary-color);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            border: 2px solid var(--primary-color);
+        }
+        #problem-text {
+            color: var(--primary-color);
+            font-size: 48px;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        /* 입력 필드 */
+        .answer-input {
+            width: 100%;
+            border: 2px solid #dcdde1;
+            background-color: #f5f6fa;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 24px;
+            text-align: center;
+            font-weight: 500;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+        }
+        
+        /* 버튼 공통 스타일 */
+        .btn {
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn:active { transform: scale(0.95); }
+
+        /* 다음 문제 버튼 */
+        #next-btn {
+            width: 100%;
+            background-color: var(--accent-color);
+            color: white;
+            margin-bottom: 10px;
+        }
+        
+        #back-btn {
+            width: 100%;
+            background-color: #b0b9b9;
+            color: white;
+        }
+
+
+        /* 피드백 메시지 */
+        #feedback-text {
+            height: 24px;
+            margin-top: 16px;
+            font-size: 18px;
+            font-weight: 500;
+        }
+        .correct { color: var(--correct-color); }
+        .incorrect { color: var(--incorrect-color); }
+
+        /* 학년 선택 */
+        .level-selection p {
+            font-size: 18px;
+            color: var(--primary-color);
+        }
+        .level-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .level-btn {
+            background-color: var(--level-btn-bg);
+            color: white;
+            padding: 20px 10px;
+            font-size: 18px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .level-btn:hover {
+            background-color: var(--level-btn-hover-bg);
+        }
+
+        .hidden {
+            display: none;
+        }
+        
+        /* 캐릭터 애니메이션 */
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- 학년 선택 화면 -->
+        <div id="level-selection-view">
+            <div class="character-container">
+                <div class="character">
+                    <div class="pencil-body"><div class="eye left"></div><div class="eye right"></div></div>
+                    <div class="pencil-tip"></div>
+                </div>
+            </div>
+            <h1>사칙연산 연습</h1>
+            <p>연습할 학년을 선택해주세요!</p>
+            <div class="level-grid">
+                <button class="level-btn" data-level="1">1학년</button>
+                <button class="level-btn" data-level="2">2학년</button>
+                <button class="level-btn" data-level="3">3학년</button>
+                <button class="level-btn" data-level="4">4학년</button>
+                <button class="level-btn" data-level="5">5학년</button>
+                <button class="level-btn" data-level="6">6학년</button>
+            </div>
+        </div>
+
+        <!-- 퀴즈 화면 -->
+        <div id="quiz-view" class="hidden">
+            <h1 id="quiz-title"></h1>
+            
+            <div class="quiz-container">
+                <p id="problem-text">?</p>
+            </div>
+            
+            <input type="number" id="answer-input" class="answer-input" placeholder="정답을 입력하세요">
+            
+            <button id="next-btn" class="btn">정답 확인</button>
+            <button id="back-btn" class="btn">학년 다시 선택</button>
+
+            <p id="feedback-text"></p>
+        </div>
+    </div>
+
+    <script>
+        // HTML 요소
+        const levelSelectionView = document.getElementById('level-selection-view');
+        const quizView = document.getElementById('quiz-view');
+        const levelButtons = document.querySelectorAll('.level-btn');
+        const backBtn = document.getElementById('back-btn');
+
+        const problemText = document.getElementById('problem-text');
+        const answerInput = document.getElementById('answer-input');
+        const nextBtn = document.getElementById('next-btn');
+        const feedbackText = document.getElementById('feedback-text');
+        const quizTitle = document.getElementById('quiz-title');
+
+        // 퀴즈 상태 변수
+        let currentAnswer = null;
+        let currentLevel = null;
+        let waitingForNext = false;
+
+        // 학년별 문제 생성 함수
+        function generateQuiz(level) {
+            let num1, num2, problem, answer, operator;
+            const operators = ['+', '-', '*', '/'];
+
+            switch (level) {
+                case 1: // 1학년: 한/두자리수 덧셈, 뺄셈 (받아내림 없는)
+                    operator = Math.random() < 0.5 ? '+' : '-';
+                    if (operator === '+') {
+                        num1 = Math.floor(Math.random() * 20) + 1;
+                        num2 = Math.floor(Math.random() * 20) + 1;
+                    } else {
+                        num1 = Math.floor(Math.random() * 20) + 10;
+                        num2 = Math.floor(Math.random() * (num1 - 1)) + 1;
+                    }
+                    answer = (operator === '+') ? num1 + num2 : num1 - num2;
+                    problem = `${num1} ${operator} ${num2}`;
+                    break;
+                case 2: // 2학년: 두자리수 덧셈/뺄셈, 곱셈구구
+                    operator = operators[Math.floor(Math.random() * 3)]; // +, -, *
+                    if (operator === '*') {
+                        num1 = Math.floor(Math.random() * 8) + 2;
+                        num2 = Math.floor(Math.random() * 8) + 2;
+                        problem = `${num1} × ${num2}`;
+                        answer = num1 * num2;
+                    } else {
+                        num1 = Math.floor(Math.random() * 80) + 10;
+                        num2 = Math.floor(Math.random() * 80) + 10;
+                        if (operator === '-' && num1 < num2) [num1, num2] = [num2, num1];
+                        answer = (operator === '+') ? num1 + num2 : num1 - num2;
+                        problem = `${num1} ${operator} ${num2}`;
+                    }
+                    break;
+                case 3: // 3학년: 세자리수 덧셈/뺄셈, 두자리수x한자리수 곱셈, 나눗셈
+                case 4: // 4학년: 큰 수 곱셈, 나눗셈
+                case 5: // 5학년
+                case 6: // 6학년: 숫자를 점점 크게 만듦
+                    operator = operators[Math.floor(Math.random() * 4)];
+                    const baseNum = 10 + (level * 10);
+                    
+                    if (operator === '+' || operator === '-') {
+                        num1 = Math.floor(Math.random() * baseNum * 5) + baseNum;
+                        num2 = Math.floor(Math.random() * baseNum * 5) + baseNum;
+                        if (operator === '-' && num1 < num2) [num1, num2] = [num2, num1];
+                        answer = operator === '+' ? num1 + num2 : num1 - num2;
+                        problem = `${num1} ${operator} ${num2}`;
+                    } else if (operator === '*') {
+                        num1 = Math.floor(Math.random() * baseNum) + (level > 4 ? 10 : 2);
+                        num2 = Math.floor(Math.random() * 10) + (level > 4 ? 10 : 2);
+                        answer = num1 * num2;
+                        problem = `${num1} × ${num2}`;
+                    } else { // /
+                        num2 = Math.floor(Math.random() * 10) + level;
+                        answer = Math.floor(Math.random() * baseNum) + 2;
+                        num1 = num2 * answer;
+                        problem = `${num1} ÷ ${num2}`;
+                    }
+                    break;
+            }
+            return { problem, answer };
+        }
+
+        function displayNewQuiz() {
+            answerInput.value = '';
+            feedbackText.textContent = '';
+            waitingForNext = false;
+            nextBtn.textContent = '정답 확인';
+            
+            const quiz = generateQuiz(currentLevel);
+            problemText.textContent = quiz.problem;
+            currentAnswer = quiz.answer;
+            
+            answerInput.focus();
+        }
+
+        function checkAnswer() {
+            const userAnswer = parseInt(answerInput.value, 10);
+            if (isNaN(userAnswer)) {
+                feedbackText.textContent = '숫자를 입력해주세요!';
+                feedbackText.className = 'incorrect';
+                return;
+            }
+
+            if (userAnswer === currentAnswer) {
+                feedbackText.textContent = '정답입니다! 🎉';
+                feedbackText.className = 'correct';
+            } else {
+                feedbackText.textContent = `아쉬워요. 정답은 ${currentAnswer} 입니다.`;
+                feedbackText.className = 'incorrect';
+            }
+            
+            waitingForNext = true;
+            nextBtn.textContent = '다음 문제';
+        }
+
+        // 이벤트 리스너 설정
+        levelButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                currentLevel = parseInt(button.dataset.level);
+                quizTitle.textContent = `${currentLevel}학년 사칙연산`;
+                levelSelectionView.classList.add('hidden');
+                quizView.classList.remove('hidden');
+                displayNewQuiz();
+            });
+        });
+
+        backBtn.addEventListener('click', () => {
+            levelSelectionView.classList.remove('hidden');
+            quizView.classList.add('hidden');
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (waitingForNext) {
+                displayNewQuiz();
+            } else {
+                checkAnswer();
+            }
+        });
+
+        answerInput.addEventListener('keyup', (event) => {
+            if (event.key === 'Enter') {
+                nextBtn.click();
+            }
+        });
+
+    </script>
+</body>
+</html>
+
